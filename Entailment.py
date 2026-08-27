@@ -1,5 +1,5 @@
 
-class DisjointClause:
+class DisjunctClause:
 
     symbolRep = {'A': 1, 'B': 2, 'C': 4}
     nextBit = 8
@@ -7,8 +7,8 @@ class DisjointClause:
     #list of symbols
     def addSymbolUniversal(addedSymbols):
         for symbol in addedSymbols:
-            DisjointClause.symbolRep[symbol] = DisjointClause.nextBit
-            DisjointClause.nextBit = DisjointClause.nextBit * 2
+            DisjunctClause.symbolRep[symbol] = DisjunctClause.nextBit
+            DisjunctClause.nextBit = DisjunctClause.nextBit * 2
 
     # each symbol paired a negation boolean, and a selfCompliment (negation and non-negation) boolean. negations ^ selfCompliments should be 0
     def __init__(self, symbols, negations, selfCompliments):
@@ -21,13 +21,13 @@ class DisjointClause:
         _negations = 0
         _selfCompliments = 0
         for i in range(0, len(symbols)):
-            rep = DisjointClause.symbolRep[symbols[i]]
+            rep = DisjunctClause.symbolRep[symbols[i]]
             _symbols = _symbols | rep
             if (negations[i]):
                 _negations = _negations | rep
             if (selfCompliments[i]):
                 _selfCompliments = _selfCompliments | rep
-        return DisjointClause(_symbols, _negations, _selfCompliments)
+        return DisjunctClause(_symbols, _negations, _selfCompliments)
 
     def resolvables(self, other):
         # each symbol has to be in both clauses, and it has to appear with its compliment in one clause or accross the two clauses
@@ -68,7 +68,7 @@ class DisjointClause:
         #if ((newNegations & newSelfCompliments) != 0 or (newSymbols ^ newNegations) != (newSymbols - newNegations) or (newSymbols ^ newSelfCompliments) != (newSymbols - newSelfCompliments)):
         #    print("WARNING, something has gone wrong")
 
-        return DisjointClause(newSymbols, newNegations, newSelfCompliments)
+        return DisjunctClause(newSymbols, newNegations, newSelfCompliments)
 
     def nullClause(self):
         return self.symbols == 0
@@ -82,7 +82,7 @@ class DisjointClause:
     def __repr__(self):
         return "(" + bin(self.symbols) + ", " + bin(self.negations) + ", " + bin(self.selfCompliments) + ")"
 
-# kb is a set of DisjointClauses, prop is a Disjoint Clause
+# kb is a set of DisjunctClauses, prop is a Disjoint Clause
 # returns false if the proposition is not valid with the knowledge base, true otherwise
 def resolveKBWithProposiiton (kb, prop):
     kbSet = kb.copy()
@@ -108,14 +108,14 @@ def resolveKBWithProposiiton (kb, prop):
     return True
 
 def test1():
-    t1 = DisjointClause.buildFromLists(['A', 'B'], [False, False], [False, False]) # AvB
-    t2 = DisjointClause.buildFromLists(['A', 'B'], [False, True], [False, False]) # Av~B
-    t3 = DisjointClause.buildFromLists(['A', 'B'], [True, False], [False, False]) # ~AvB
-    t4 = DisjointClause.buildFromLists(['A', 'B'], [True, True], [False, False]) # ~Av~B
+    t1 = DisjunctClause.buildFromLists(['A', 'B'], [False, False], [False, False]) # AvB
+    t2 = DisjunctClause.buildFromLists(['A', 'B'], [False, True], [False, False]) # Av~B
+    t3 = DisjunctClause.buildFromLists(['A', 'B'], [True, False], [False, False]) # ~AvB
+    t4 = DisjunctClause.buildFromLists(['A', 'B'], [True, True], [False, False]) # ~Av~B
 
-    t5 = DisjointClause.buildFromLists(['A', 'B'], [False, False], [True, False]) # Av~AvB
-    t6 = DisjointClause.buildFromLists(['A', 'B'], [False, False], [False, True]) # AvBv~B
-    t7 = DisjointClause.buildFromLists(['A', 'B'], [False, False], [True, True]) # Av~AvBv~B
+    t5 = DisjunctClause.buildFromLists(['A', 'B'], [False, False], [True, False]) # Av~AvB
+    t6 = DisjunctClause.buildFromLists(['A', 'B'], [False, False], [False, True]) # AvBv~B
+    t7 = DisjunctClause.buildFromLists(['A', 'B'], [False, False], [True, True]) # Av~AvBv~B
 
     print("t1, t2 " + repr(t1.newClauses(t2)))
     print("t1, t3 " + repr(t1.newClauses(t3)))
@@ -140,9 +140,9 @@ def test1():
     print("t6, t7 " + repr(t6.newClauses(t7)))
 
 def test2():
-    temp1 = DisjointClause.buildFromLists(['A', 'B', 'C'], [False, False, False], [False, False, False])
-    temp2 = DisjointClause.buildFromLists(['A', 'B', 'C'], [False, True, True], [False, False, False])
-    temp3 = DisjointClause.buildFromLists(['A', 'B', 'C'], [True, False, True], [False, False, False])
+    temp1 = DisjunctClause.buildFromLists(['A', 'B', 'C'], [False, False, False], [False, False, False])
+    temp2 = DisjunctClause.buildFromLists(['A', 'B', 'C'], [False, True, True], [False, False, False])
+    temp3 = DisjunctClause.buildFromLists(['A', 'B', 'C'], [True, False, True], [False, False, False])
     kb2 = {temp1, temp2, temp3}
-    temp4 = DisjointClause.buildFromLists(['A', 'B', 'C'], [True, True, False], [False, False, False])
+    temp4 = DisjunctClause.buildFromLists(['A', 'B', 'C'], [True, True, False], [False, False, False])
     print(resolveKBWithProposiiton(kb2, temp4))
